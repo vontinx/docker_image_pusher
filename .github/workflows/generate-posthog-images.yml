@@ -1,0 +1,53 @@
+
+name: Generate PostHog Image List
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout PostHog source
+        uses: actions/checkout@v4
+        with:
+          repository: PostHog/posthog
+          ref: master
+          path: posthog-src
+
+      - name: Install Docker Compose
+        run: |
+          docker --version
+          docker compose version
+
+      - name: Extract official images
+        working-directory: posthog-src
+        run: |
+          export REGISTRY_URL=posthog/posthog
+          export POSTHOG_APP_TAG=latest
+          export NODE_IMAGES_REGISTRY_URL=ghcr.io/posthog/posthog-node
+          export POSTHOG_NODE_TAG=latest
+
+          docker compose \
+            -f docker-compose.hobby.yml \
+            config --images \
+            | sort -u \
+            > ../images.txt
+
+      - name: Add AMD64 platform
+        run: |
+          sed -i 's#^#--platform=linux/amd64 #' images.txt
+
+      - name: Show image list
+        run: |
+          cat images.txt
+
+      - name: Upload image list
+        uses: actions/upload-artifact@v4
+        with:
+          name: posthog-images
+          path: images.txt
