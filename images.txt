@@ -1,3 +1,30 @@
-xuxueli/xxl-job-admin:2.4.1
-
-
+--platform=linux/amd64 caddy
+--platform=linux/amd64 chrislusf/seaweedfs:4.29
+--platform=linux/amd64 docker.io/redpandadata/redpanda:v25.1.9
+--platform=linux/amd64 ghcr.io/browserless/chromium:v2.51.2
+--platform=linux/amd64 ghcr.io/posthog/clickhouse-posthog:26.9.5.2-posthog-c73aad4ad67d
+--platform=linux/amd64 ghcr.io/posthog/posthog-node:latest
+--platform=linux/amd64 ghcr.io/posthog/posthog/capture-logs:master
+--platform=linux/amd64 ghcr.io/posthog/posthog/capture:master
+--platform=linux/amd64 ghcr.io/posthog/posthog/cymbal:master
+--platform=linux/amd64 ghcr.io/posthog/posthog/feature-flags:master
+--platform=linux/amd64 ghcr.io/posthog/posthog/hypercache-server:master
+--platform=linux/amd64 ghcr.io/posthog/posthog/livestream:master
+--platform=linux/amd64 ghcr.io/posthog/posthog/personhog-changelog-relay:master
+--platform=linux/amd64 ghcr.io/posthog/posthog/personhog-identity:master
+--platform=linux/amd64 ghcr.io/posthog/posthog/personhog-leader:master
+--platform=linux/amd64 ghcr.io/posthog/posthog/personhog-publisher:master
+--platform=linux/amd64 ghcr.io/posthog/posthog/personhog-replica:master
+--platform=linux/amd64 ghcr.io/posthog/posthog/personhog-router:master
+--platform=linux/amd64 ghcr.io/posthog/posthog/personhog-writer:master
+--platform=linux/amd64 ghcr.io/posthog/posthog/property-defs-rs:master
+--platform=linux/amd64 ghcr.io/posthog/posthog/sqlx-migrate:master
+--platform=linux/amd64 postgres:15.12-alpine
+--platform=linux/amd64 posthog/posthog:latest
+--platform=linux/amd64 quay.io/coreos/etcd:v3.6.8
+--platform=linux/amd64 redis:7.2-alpine
+--platform=linux/amd64 temporalio/admin-tools:1.26.2
+--platform=linux/amd64 temporalio/auto-setup:1.26.2
+--platform=linux/amd64 temporalio/ui:2.47.2
+--platform=linux/amd64 valkey/valkey:8.1-alpine
+--platform=linux/amd64 zookeeper:3.7.0
