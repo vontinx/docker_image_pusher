@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   generate:
@@ -19,35 +19,73 @@ jobs:
           ref: master
           path: posthog-src
 
-      - name: Install Docker Compose
+      - name: Check Docker Compose
         run: |
           docker --version
           docker compose version
 
       - name: Extract official images
         working-directory: posthog-src
-        run: |
-          export REGISTRY_URL=posthog/posthog
-          export POSTHOG_APP_TAG=latest
-          export NODE_IMAGES_REGISTRY_URL=ghcr.io/posthog/posthog-node
-          export POSTHOG_NODE_TAG=latest
+        shell: bash
+        env:
+          REGISTRY_URL: posthog/posthog
+          POSTHOG_APP_TAG: latest
+          NODE_IMAGES_REGISTRY_URL: ghcr.io/posthog/posthog-node
+          POSTHOG_NODE_TAG: latest
 
+          # 仅用于 Compose 变量解析，不会启动容器
+          DOMAIN: posthog.example.com
+          POSTHOG_SECRET: image-list-placeholder
+          ENCRYPTION_SALT_KEYS: image-list-placeholder
+          OBJECT_STORAGE_ACCESS_KEY_ID: image-list-placeholder
+          OBJECT_STORAGE_SECRET_ACCESS_KEY: image-list-placeholder
+        run: |
+          set -Eeuo pipefail
+
+          echo "Checking Compose files..."
+          ls -lh docker-compose.hobby.yml docker-compose.base.yml
+
+          echo "Extracting images..."
           docker compose \
             -f docker-compose.hobby.yml \
             config --images \
-            | sort -u \
-            > ../images.txt
+            | sort -u > ../images.raw.txt
 
-      - name: Add AMD64 platform
-        run: |
-          sed -i 's#^#--platform=linux/amd64 #' images.txt
+          if [ ! -s ../images.raw.txt ]; then
+            echo "::error::Image list is empty!"
+            exit 1
+          fi
 
-      - name: Show image list
+          echo "Extracted image count:"
+          wc -l ../images.raw.txt
+
+          cat ../images.raw.txt
+
+      - name: Generate AMD64 images.txt
+        shell: bash
         run: |
+          set -Eeuo pipefail
+
+          sed 's#^#--platform=linux/amd64 #' \
+            images.raw.txt > images.txt
+
+          if [ ! -s images.txt ]; then
+            echo "::error::images.txt is empty!"
+            exit 1
+          fi
+
+          echo "Final image count:"
+          wc -l images.txt
+
+          echo "Final images.txt:"
           cat images.txt
 
       - name: Upload image list
         uses: actions/upload-artifact@v4
         with:
           name: posthog-images
-          path: images.txt
+          path: |
+            images.txt
+            images.raw.txt
+          if-no-files-found: error
+          retention-days: 7
