@@ -4,4 +4,5 @@ xuxueli/xxl-job-admin:2.4.1
 openjdk
 mongo:latest
 apache/rocketmq:4.9.0
+docker.io/posthog/posthog:latest
 
